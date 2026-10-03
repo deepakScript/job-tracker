@@ -111,7 +111,7 @@ function DroppableColumn({
 
       <CardContent
         ref={setNodeRef}
-        className={`space-y-2 pt-4 bg-muted/30 rounded-b-lg overflow-y-auto kanban-scroll ${
+        className={`space-y-2 pt-4 bg-muted/30 rounded-b-lg overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
           isOver ? "ring-2 ring-primary" : ""
         }`}
         style={{ minHeight: "30.5rem", maxHeight: "22.5rem" }}

@@ -1,7 +1,8 @@
 import { Resend } from "resend";
+import { env } from "@/env";
 
-const apiKey = process.env.RESEND_API_KEY || "";
-export const resend = apiKey && !apiKey.startsWith("re_mock") ? new Resend(apiKey) : null;
+const apiKey = env.RESEND_API_KEY || "";
+export const resend = env.isLiveResendConfigured && apiKey ? new Resend(apiKey) : null;
 
 export interface SendEmailParams {
   to: string | string[];
@@ -16,7 +17,7 @@ export async function sendEmailViaResend({
   subject,
   html,
   text,
-  from = process.env.EMAIL_FROM || "Job Tracker <onboarding@resend.dev>",
+  from = env.EMAIL_FROM,
 }: SendEmailParams) {
   const recipients = Array.isArray(to) ? to : [to];
 

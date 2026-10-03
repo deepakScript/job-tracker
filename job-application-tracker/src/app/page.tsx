@@ -21,7 +21,7 @@ export default function Home() {
         <Testimonials />
 
         {/* Pricing Section */}
-        <PricingPlans />
+        {/* <PricingPlans /> */}
       </main>
     </div>
   );

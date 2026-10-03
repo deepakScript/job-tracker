@@ -1,16 +1,16 @@
 import { Client, Receiver } from "@upstash/qstash";
+import { env } from "@/env";
 
-const qstashToken = process.env.QSTASH_TOKEN || "";
-const currentSigningKey = process.env.QSTASH_CURRENT_SIGNING_KEY || "";
-const nextSigningKey = process.env.QSTASH_NEXT_SIGNING_KEY || "";
+const qstashToken = env.QSTASH_TOKEN || "";
+const currentSigningKey = env.QSTASH_CURRENT_SIGNING_KEY || "";
+const nextSigningKey = env.QSTASH_NEXT_SIGNING_KEY || "";
 
-export const isLiveQStashConfigured =
-  Boolean(qstashToken) && !qstashToken.startsWith("mock_");
+export const isLiveQStashConfigured = env.isLiveQStashConfigured;
 
 export const qstashClient = isLiveQStashConfigured
   ? new Client({
       token: qstashToken,
-      baseUrl: process.env.QSTASH_URL || "https://qstash.upstash.io",
+      baseUrl: env.QSTASH_URL,
     })
   : null;
 
@@ -41,10 +41,7 @@ export async function publishEmailJob({
   delaySeconds,
   scheduledAt,
 }: PublishEmailJobParams) {
-  const baseUrl =
-    process.env.APP_URL ||
-    process.env.NEXT_PUBLIC_APP_URL ||
-    "http://localhost:3000";
+  const baseUrl = env.APP_URL || env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   const webhookUrl = `${baseUrl}/api/qstash-webhook`;
 
   const payload = {

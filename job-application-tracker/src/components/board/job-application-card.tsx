@@ -145,11 +145,11 @@ export default function JobApplicationCard({
   return (
     <>
       <Card
-        className="cursor-pointer transition-shadow hover:shadow-lg group shadow-sm hover:border-primary/50"
+        className="cursor-pointer transition-shadow hover:shadow-lg group shadow-sm hover:border-primary/50 overflow-hidden no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         {...dragHandleProps}
         onClick={() => openDetails(job)}
       >
-        <CardContent className="p-4">
+        <CardContent className="p-4 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-sm mb-1 text-foreground">{job.position}</h3>
