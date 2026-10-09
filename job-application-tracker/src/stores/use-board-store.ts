@@ -29,6 +29,15 @@ export interface BoardState {
     targetColumnName?: string
   ) => Promise<void>;
 
+  // Archive
+  archivedJobs: JobApplication[];
+  setArchivedJobs: (jobs: JobApplication[]) => void;
+  archiveJob: (jobId: string) => void;
+  unarchiveJob: (jobId: string, targetColumnId: string) => void;
+  isArchivePanelOpen: boolean;
+  openArchivePanel: () => void;
+  closeArchivePanel: () => void;
+
   // Filters & Search
   searchTerm: string;
   selectedTags: string[];
@@ -68,7 +77,20 @@ export const useBoardStore = create<BoardState>((set) => ({
   setBoard: (board) =>
     set({
       board,
-      columns: board?.columns ? [...board.columns] : [],
+      columns: board?.columns
+        ? board.columns.map((col) => ({
+            ...col,
+            jobApplications: (col.jobApplications || []).filter(
+              (j) => !j.isArchived
+            ),
+          }))
+        : [],
+      // Seed archivedJobs from board data
+      archivedJobs: board?.columns
+        ? board.columns
+            .flatMap((col) => col.jobApplications || [])
+            .filter((j) => j.isArchived)
+        : [],
     }),
 
   setColumns: (columns) => set({ columns }),
@@ -113,11 +135,63 @@ export const useBoardStore = create<BoardState>((set) => ({
         ...col,
         jobApplications: (col.jobApplications || []).filter((j) => j._id !== jobId),
       })),
+      archivedJobs: state.archivedJobs.filter((j) => j._id !== jobId),
       selectedJobForDetails:
         state.selectedJobForDetails?._id === jobId ? null : state.selectedJobForDetails,
       isDetailsOpen:
         state.selectedJobForDetails?._id === jobId ? false : state.isDetailsOpen,
     })),
+
+  // Archive
+  archivedJobs: [],
+  isArchivePanelOpen: false,
+
+  setArchivedJobs: (jobs) => set({ archivedJobs: jobs }),
+
+  openArchivePanel: () => set({ isArchivePanelOpen: true }),
+  closeArchivePanel: () => set({ isArchivePanelOpen: false }),
+
+  archiveJob: (jobId) =>
+    set((state) => {
+      let archivedJob: JobApplication | undefined;
+      const updatedColumns = state.columns.map((col) => {
+        const job = col.jobApplications.find((j) => j._id === jobId);
+        if (job) archivedJob = { ...job, isArchived: true, archivedAt: new Date().toISOString() };
+        return {
+          ...col,
+          jobApplications: col.jobApplications.filter((j) => j._id !== jobId),
+        };
+      });
+      return {
+        columns: updatedColumns,
+        archivedJobs: archivedJob
+          ? [archivedJob, ...state.archivedJobs]
+          : state.archivedJobs,
+        selectedJobForDetails:
+          state.selectedJobForDetails?._id === jobId
+            ? null
+            : state.selectedJobForDetails,
+        isDetailsOpen:
+          state.selectedJobForDetails?._id === jobId ? false : state.isDetailsOpen,
+      };
+    }),
+
+  unarchiveJob: (jobId, targetColumnId) =>
+    set((state) => {
+      const job = state.archivedJobs.find((j) => j._id === jobId);
+      if (!job) return {};
+      const restoredJob = { ...job, isArchived: false, archivedAt: undefined, columnId: targetColumnId };
+      const updatedColumns = state.columns.map((col) => {
+        if (col._id === targetColumnId) {
+          return { ...col, jobApplications: [restoredJob, ...col.jobApplications] };
+        }
+        return col;
+      });
+      return {
+        columns: updatedColumns,
+        archivedJobs: state.archivedJobs.filter((j) => j._id !== jobId),
+      };
+    }),
 
   moveJob: async (jobApplicationId, newColumnId, newOrder, targetColumnName) => {
     const newStatus = targetColumnName ? statusFromColumnName(targetColumnName) : undefined;

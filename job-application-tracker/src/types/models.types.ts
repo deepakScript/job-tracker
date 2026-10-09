@@ -14,6 +14,8 @@ export interface JobApplication {
   interviewDate?: Date | string;
   reminderSent?: boolean;
   reminderSentAt?: Date | string;
+  isArchived?: boolean;
+  archivedAt?: Date | string;
 }
 
 export interface Column {
