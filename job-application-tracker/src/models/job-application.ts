@@ -20,6 +20,8 @@ export interface IJobApplication extends Document {
   description?: string;
   createdAt: Date;
   updatedAt: Date;
+  isArchived?: boolean;
+  archivedAt?: Date;
 }
 
 const JobApplicationSchema = new Schema<IJobApplication>(
@@ -91,6 +93,14 @@ const JobApplicationSchema = new Schema<IJobApplication>(
     ],
     description: {
       type: String,
+    },
+    isArchived: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    archivedAt: {
+      type: Date,
     },
   },
   {

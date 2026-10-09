@@ -7,6 +7,7 @@ import BoardNavbar from "./board-navbar";
 import KanbanView from "./kanban-view";
 import ListView from "./list-view";
 import JobDetailsModal from "./job-details-modal";
+import ArchivedPanel from "./archived-panel";
 import { useColumnVisibility } from "./hooks/use-column-visibility";
 import { useCSVExport } from "./hooks/use-csv-export";
 
@@ -116,6 +117,9 @@ export default function KanbanBoard({ board }: KanbanBoardProps) {
           columns={sortedColumns}
         />
       )}
+
+      {/* ARCHIVE PANEL */}
+      <ArchivedPanel columns={sortedColumns} />
     </div>
   );
 }

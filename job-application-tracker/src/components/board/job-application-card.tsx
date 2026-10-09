@@ -2,7 +2,7 @@
 
 import { JobApplication, Column } from "@/types";
 import { Card, CardContent } from "@/components/ui/card";
-import { Calendar, Edit2, ExternalLink, MoreVertical, Trash2 } from "lucide-react";
+import { Archive, Calendar, Edit2, ExternalLink, MoreVertical, Trash2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { deleteJobApplication } from "@/actions/job-applications";
+import { deleteJobApplication, archiveJobApplication } from "@/actions/job-applications";
 import React, { useState } from "react";
 import { useBoardStore } from "@/stores/use-board-store";
 import EditJobDialog from "./edit-job-dialog";
@@ -30,6 +30,8 @@ export default function JobApplicationCard({
 
   const openDetails = useBoardStore((state) => state.openDetails);
   const removeJobFromStore = useBoardStore((state) => state.removeJob);
+  const archiveJobInStore = useBoardStore((state) => state.archiveJob);
+  const openArchivePanel = useBoardStore((state) => state.openArchivePanel);
 
   async function handleDelete() {
     try {
@@ -37,6 +39,16 @@ export default function JobApplicationCard({
       await deleteJobApplication(job._id);
     } catch (err) {
       console.error("Failed to delete job application: ", err);
+    }
+  }
+
+  async function handleArchive() {
+    try {
+      archiveJobInStore(job._id);
+      openArchivePanel();
+      await archiveJobApplication(job._id);
+    } catch (err) {
+      console.error("Failed to archive job application: ", err);
     }
   }
 
@@ -55,12 +67,12 @@ export default function JobApplicationCard({
 
               {job.location && (
                 <p className="text-xs text-muted-foreground mb-2">
-                  📍 {job.location}
+                  {job.location}
                 </p>
               )}
               {job.salary && (
                 <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-2">
-                  💰 {job.salary}
+                  Rs. {job.salary}
                 </p>
               )}
               {job.interviewDate && (
@@ -118,6 +130,10 @@ export default function JobApplicationCard({
                   <DropdownMenuItem onClick={() => setIsEditing(true)}>
                     <Edit2 className="mr-2 h-4 w-4" />
                     Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleArchive}>
+                    <Archive className="mr-2 h-4 w-4" />
+                    Archive
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     className="text-destructive"

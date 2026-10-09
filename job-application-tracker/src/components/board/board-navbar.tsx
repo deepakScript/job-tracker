@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Calendar,
   Columns3,
+  Archive,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +26,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useBoardStore } from "@/stores/use-board-store";
 
 interface BoardNavbarProps {
   columns: Column[];
@@ -57,6 +59,9 @@ export default function BoardNavbar({
   onResetSearch,
   onExportCSV,
 }: BoardNavbarProps) {
+  const openArchivePanel = useBoardStore((state) => state.openArchivePanel);
+  const archivedCount = useBoardStore((state) => state.archivedJobs.length);
+
   // Calculate quick metrics
   const offersCount = columns
     .filter((c) => c.name.toLowerCase().includes("offer"))
@@ -146,6 +151,23 @@ export default function BoardNavbar({
           >
             <Download className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Export</span>
+          </Button>
+
+          {/* Archive Button */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={openArchivePanel}
+            className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-foreground relative"
+            title="View archived jobs"
+          >
+            <Archive className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Archive</span>
+            {archivedCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] text-[10px] font-bold flex items-center justify-center rounded-full bg-amber-500 text-white px-1">
+                {archivedCount > 99 ? "99+" : archivedCount}
+              </span>
+            )}
           </Button>
 
           {/* Add Job Application Button */}

@@ -262,3 +262,60 @@ export async function deleteJobApplication(id: string) {
 
   return { success: true };
 }
+
+export async function archiveJobApplication(id: string) {
+  const session = await getSession();
+  if (!session?.user) return { error: "Unauthorized" };
+
+  await connectDB();
+
+  const jobApplication = await JobApplication.findById(id);
+  if (!jobApplication) return { error: "Job application not found" };
+  if (jobApplication.userId !== session.user.id) return { error: "Unauthorized" };
+
+  const updated = await JobApplication.findByIdAndUpdate(
+    id,
+    { isArchived: true, archivedAt: new Date() },
+    { new: true }
+  );
+
+  revalidatePath("/dashboard");
+  return { data: JSON.parse(JSON.stringify(updated)) };
+}
+
+export async function unarchiveJobApplication(id: string) {
+  const session = await getSession();
+  if (!session?.user) return { error: "Unauthorized" };
+
+  await connectDB();
+
+  const jobApplication = await JobApplication.findById(id);
+  if (!jobApplication) return { error: "Job application not found" };
+  if (jobApplication.userId !== session.user.id) return { error: "Unauthorized" };
+
+  const updated = await JobApplication.findByIdAndUpdate(
+    id,
+    { isArchived: false, $unset: { archivedAt: 1 } },
+    { new: true }
+  );
+
+  revalidatePath("/dashboard");
+  return { data: JSON.parse(JSON.stringify(updated)) };
+}
+
+export async function getArchivedJobApplications(boardId: string) {
+  const session = await getSession();
+  if (!session?.user) return { error: "Unauthorized" };
+
+  await connectDB();
+
+  const jobs = await JobApplication.find({
+    boardId,
+    userId: session.user.id,
+    isArchived: true,
+  })
+    .sort({ archivedAt: -1 })
+    .lean();
+
+  return { data: JSON.parse(JSON.stringify(jobs)) };
+}
