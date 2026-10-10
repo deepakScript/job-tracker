@@ -52,7 +52,6 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     needs: quality
-    environment: production
 
     steps:
       - uses: actions/checkout@v4
