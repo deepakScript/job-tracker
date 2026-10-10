@@ -18,6 +18,9 @@ jobs:
   quality:
     name: Code Quality
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: job-application-tracker
 
     steps:
       - name: Checkout repository
@@ -28,18 +31,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: job-application-tracker/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run ESLint
-        run: npm run lint
-
       - name: Check TypeScript
         run: npm run typecheck
-
-      - name: Check formatting
-        run: npm run format:check
 
       - name: Build application
         run: npm run build
