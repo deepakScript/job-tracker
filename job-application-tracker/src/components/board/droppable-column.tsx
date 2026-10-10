@@ -8,7 +8,6 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useDroppable } from "@dnd-kit/core";
-import { Calendar } from "lucide-react";
 import CreateJobApplicationDialog from "./create-job-dialog";
 import SortableJobCard from "./sortable-job-card";
 import { ColConfig } from "./column-config";

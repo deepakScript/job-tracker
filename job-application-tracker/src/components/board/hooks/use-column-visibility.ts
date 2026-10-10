@@ -1,6 +1,6 @@
 "use client";
 
-import { Column, JobApplication } from "@/types";
+import { Column } from "@/types";
 import { useState, useEffect } from "react";
 
 interface UseColumnVisibilityResult {

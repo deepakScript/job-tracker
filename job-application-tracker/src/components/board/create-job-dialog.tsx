@@ -97,9 +97,9 @@ export default function CreateJobApplicationDialog({
       setFormData(INITIAL_FORM_DATA);
       setErrors({});
       setOpen(false);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrors({ form: [err?.message || "Failed to create application"] });
+      setErrors({ form: [err instanceof Error ? err.message : "Failed to create application"] });
     } finally {
       setIsSubmitting(false);
     }

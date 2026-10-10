@@ -26,7 +26,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let payload: any;
+    let payload: {
+      to?: string;
+      subject?: string;
+      body?: string;
+      type?: string;
+      jobApplicationId?: string;
+      action?: string;
+    };
     try {
       payload = JSON.parse(rawBody);
     } catch {
@@ -36,7 +43,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { to, subject, body, type, jobApplicationId, action } = payload;
+    const { to, subject, body, jobApplicationId, action } = payload;
 
     // If QStash cron or worker triggers a background table check
     if (action === "check_interviews" || (!to && !subject)) {
@@ -63,7 +70,7 @@ export async function POST(req: NextRequest) {
     // STRICT BUSINESS RULE:
     // "for the sending of the email 1 days before the interview date, rejected application shouldn't read only in the applied and saved and interviewing"
     if (jobApplicationId) {
-      const job: any = await JobApplication.findById(jobApplicationId).lean();
+      const job: { status?: string } | null = await JobApplication.findById(jobApplicationId).lean() as { status?: string } | null;
 
       if (job) {
         const currentStatus = (job.status || "").toLowerCase().trim();
@@ -143,10 +150,10 @@ export async function POST(req: NextRequest) {
       isMock: resendResult.isMock,
       message: "Email successfully dispatched",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[/api/qstash-webhook Error]:", error);
     return NextResponse.json(
-      { error: error.message || "Internal server error" },
+      { error: error instanceof Error ? error.message : "Internal server error" },
       { status: 500 }
     );
   }

@@ -41,14 +41,16 @@ export async function GET(req: NextRequest) {
       }).populate("columns");
     }
 
-    const columns = (board?.columns || []).map((col: any) => ({
+    type ColumnEntry = { id: string; name: string; order: number };
+
+    const columns: ColumnEntry[] = (board?.columns || []).map((col: { _id: { toString(): string }; name: string; order: number }) => ({
       id: col._id.toString(),
       name: col.name,
       order: col.order,
     }));
 
     // Sort columns by order
-    columns.sort((a: any, b: any) => a.order - b.order);
+    columns.sort((a: ColumnEntry, b: ColumnEntry) => a.order - b.order);
 
     return NextResponse.json(
       {
@@ -66,12 +68,12 @@ export async function GET(req: NextRequest) {
       },
       { status: 200, headers: corsHeaders }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error in /api/extension/session:", error);
     return NextResponse.json(
       {
         authenticated: false,
-        error: error?.message || "Internal server error",
+        error: error instanceof Error ? error.message : "Internal server error",
       },
       { status: 500, headers: corsHeaders }
     );

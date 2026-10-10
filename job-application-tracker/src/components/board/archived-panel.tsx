@@ -13,9 +13,6 @@ import {
   RotateCcw,
   Trash2,
   Briefcase,
-  MapPin,
-  DollarSign,
-  Tag,
   ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -192,7 +189,7 @@ export default function ArchivedPanel({ columns }: ArchivedPanelProps) {
                   )}
                   {job.salary && (
                     <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-                      <DollarSign className="w-3 h-3" />
+                      <span className="text-[10px] font-semibold">Rs.</span>
                       {job.salary}
                     </span>
                   )}

@@ -33,9 +33,9 @@ export async function GET(req: NextRequest) {
       { success: true, jobs },
       { status: 200, headers: corsHeaders }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || "Internal server error" },
+      { error: error instanceof Error ? error.message : "Internal server error" },
       { status: 500, headers: corsHeaders }
     );
   }
@@ -178,10 +178,10 @@ export async function POST(req: NextRequest) {
       },
       { status: 201, headers: corsHeaders }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error creating job via extension:", error);
     return NextResponse.json(
-      { error: error?.message || "Failed to save job application" },
+      { error: error instanceof Error ? error.message : "Failed to save job application" },
       { status: 500, headers: corsHeaders }
     );
   }

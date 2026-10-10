@@ -70,7 +70,7 @@ export async function checkAndSendInterviewReminders(): Promise<CheckReminderRes
     }
 
     // Find the user who owns this application
-    let user: any = null;
+    let user: { email?: string; name?: string } | null = null;
     try {
       if (mongoose.Types.ObjectId.isValid(job.userId)) {
         user = await db.collection("user").findOne({

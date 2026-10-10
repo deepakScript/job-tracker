@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {  useState } from "react";
 import { Board, Column, JobApplication } from "@/types";
 import { updateJobApplication } from "@/actions/job-applications";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { JobApplication, Column } from "@/types";
+import { JobApplication } from "@/types";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +21,6 @@ import { updateJobApplicationSchema } from "@/validations/job-application.schema
 
 interface EditJobDialogProps {
   job: JobApplication;
-  columns: Column[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -56,7 +55,6 @@ function buildInitialFormData(job: JobApplication): EditFormData {
 
 export default function EditJobDialog({
   job,
-  columns,
   open,
   onOpenChange,
 }: EditJobDialogProps) {
@@ -107,9 +105,9 @@ export default function EditJobDialog({
           setEditErrors({ form: [result.error] });
         }
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to update job application: ", err);
-      setEditErrors({ form: [err?.message || "Failed to update job"] });
+      setEditErrors({ form: [err instanceof Error ? err.message : "Failed to update job"] });
     } finally {
       setIsSubmitting(false);
     }
