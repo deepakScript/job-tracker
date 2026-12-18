@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Tracker | System Design & Requirements</title>
+  <style>
+    :root {
+      --ink: #17243a;
+      --muted: #53647b;
+      --blue: #2056d8;
+      --teal: #0f8b8d;
+      --line: #d7e0eb;
+      --pale: #f2f6fb;
+      --green: #18764d;
+      --amber: #a45b08;
+      --red: #b42332;
+    }
+
+    @page {
+      size: A4;
+      margin: 16mm 17mm 19mm;
+      @bottom-left {
+        content: "JOB TRACKER  /  PROJECT DOCUMENTATION";
+        color: #718198;
+        font: 8pt Arial, sans-serif;
+      }
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        color: #718198;
+        font: 8pt Arial, sans-serif;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font: 10pt/1.48 Arial, Helvetica, sans-serif;
+      background: #fff;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: 31pt; line-height: 1.08; letter-spacing: -0.8pt; margin-bottom: 12pt; }
+    h2 { font-size: 18pt; line-height: 1.18; margin-bottom: 10pt; }
+    h3 { font-size: 11pt; margin: 0 0 5pt; }
+    p { margin-bottom: 8pt; }
+    ul, ol { margin: 5pt 0 8pt; padding-left: 17pt; }
+    li { margin: 2pt 0; }
+    table { width: 100%; border-collapse: collapse; margin: 7pt 0 10pt; }
+    th, td { padding: 6pt 7pt; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+    th { color: #31435b; background: var(--pale); font-size: 8.5pt; }
+    td { font-size: 8.8pt; }
+    code { font: 8.2pt Consolas, "Courier New", monospace; color: #244b97; }
+
+    .page { break-after: page; }
+    .page:last-child { break-after: auto; }
+    .eyebrow {
+      color: var(--blue);
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 1.4pt;
+      text-transform: uppercase;
+      margin-bottom: 8pt;
+    }
+    .lead { color: var(--muted); font-size: 12pt; line-height: 1.5; max-width: 620px; }
+    .rule { height: 3px; width: 48px; background: var(--teal); margin: 14pt 0; }
+    .meta { color: var(--muted); font-size: 9pt; }
+    .cover {
+      min-height: 238mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 5mm 1mm;
+    }
+    .cover-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8pt;
+      color: var(--blue);
+      font-size: 10pt;
+      font-weight: 700;
+      letter-spacing: .5pt;
+      margin-bottom: 36pt;
+    }
+    .cover-mark span {
+      width: 27pt;
+      height: 27pt;
+      display: inline-grid;
+      place-items: center;
+      color: #fff;
+      background: var(--blue);
+      border-radius: 7pt;
+      font-size: 14pt;
+    }
+    .cover h1 { max-width: 510px; }
+    .cover .lead { max-width: 490px; }
+    .cover-foot {
+      margin-top: 38pt;
+      padding-top: 11pt;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 8.5pt;
+    }
+    .section-label {
+      color: var(--teal);
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 1pt;
+      margin-bottom: 5pt;
+      text-transform: uppercase;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt; }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 7pt;
+      padding: 10pt;
+      background: #fff;
+    }
+    .soft-card { background: var(--pale); border: 0; }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+    .card p, .card li { font-size: 8.8pt; }
+    .metric { font-size: 19pt; color: var(--blue); font-weight: 700; line-height: 1; }
+    .metric-label { margin-top: 5pt; color: var(--muted); font-size: 8pt; }
+    .note {
+      border-left: 3px solid var(--teal);
+      background: #eef8f7;
+      padding: 8pt 10pt;
+      margin: 8pt 0;
+      font-size: 8.8pt;
+    }
+    .warning {
+      border-left-color: #d78a1c;
+      background: #fff7e9;
+    }
+    .architecture {
+      display: grid;
+      grid-template-columns: 1fr 22pt 1fr 22pt 1fr;
+      align-items: stretch;
+      gap: 5pt;
+      margin: 12pt 0;
+    }
+    .arch-box {
+      min-height: 77pt;
+      padding: 9pt 8pt;
+      border: 1px solid #cbd9ed;
+      border-top: 3px solid var(--blue);
+      border-radius: 6pt;
+      background: #f7f9fd;
+    }
+    .arch-box.teal { border-top-color: var(--teal); }
+    .arch-box h3 { font-size: 9pt; }
+    .arch-box p { color: var(--muted); font-size: 7.6pt; margin: 0; }
+    .arrow { align-self: center; color: var(--teal); font-size: 19pt; text-align: center; }
+    .flow-caption { color: var(--muted); font-size: 8pt; text-align: center; margin-top: -6pt; }
+    .diagram-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; margin-top: 8pt; }
+    .diagram-row .arch-box { min-height: 62pt; }
+    .status { font-weight: 700; white-space: nowrap; }
+    .pass { color: var(--green); }
+    .fail { color: var(--red); }
+    .warn { color: var(--amber); }
+    .small { color: var(--muted); font-size: 8pt; }
+    .tight td { padding-top: 4pt; padding-bottom: 4pt; }
+    .source-list { columns: 2; column-gap: 22pt; }
+    .source-list li { break-inside: avoid; font-size: 8pt; }
+    .end-note { margin-top: 12pt; color: var(--muted); font-size: 8pt; }
+  </style>
+</head>
+<body>
+  <section class="page cover">
+    <div class="cover-mark"><span>J</span> JOB TRACKER</div>
+    <div class="eyebrow">System design · requirements · scan results</div>
+    <h1>Job Application Tracker</h1>
+    <div class="rule"></div>
+    <p class="lead">A code-based description of the repository’s web application, Chrome extension, data model, user workflows, and current verification status.</p>
+    <p class="meta">Prepared from a source-tree and configuration scan<br>18 December 2026</p>
+    <div class="cover-foot">
+      <span>Repository: deepakScript/job-tracker</span>
+      <span>Documentation edition 1.0</span>
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="section-label">01 / Project overview</div>
+    <h2>Purpose and product scope</h2>
+    <p>The project combines a web-based job-search workspace with a Chrome Manifest V3 companion. The web application is the primary system of record: users sign in, manage a job pipeline, and optionally receive interview reminders. The extension extracts information from a job posting and submits it to the signed-in web application.</p>
+    <div class="grid-2">
+      <div class="card soft-card">
+        <h3>Web application</h3>
+        <p>Next.js App Router application with a React dashboard, authenticated server actions, API routes, MongoDB persistence, and optional QStash/Resend email delivery.</p>
+      </div>
+      <div class="card soft-card">
+        <h3>Browser companion</h3>
+        <p>Chrome MV3 popup and content script. It detects job-posting details in the active tab and uses the web app’s extension session/jobs endpoints.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:14pt">Implemented capabilities observed in source</h3>
+    <div class="grid-3">
+      <div class="card"><div class="metric">01</div><div class="metric-label">Sign-up and sign-in</div></div>
+      <div class="card"><div class="metric">02</div><div class="metric-label">Kanban and list views</div></div>
+      <div class="card"><div class="metric">03</div><div class="metric-label">Search, archive, CSV export</div></div>
+    </div>
+    <div class="grid-3" style="margin-top:8pt">
+      <div class="card"><div class="metric">04</div><div class="metric-label">Job capture from Chrome</div></div>
+      <div class="card"><div class="metric">05</div><div class="metric-label">Interview reminder pipeline</div></div>
+      <div class="card"><div class="metric">06</div><div class="metric-label">MongoDB-backed user boards</div></div>
+    </div>
+    <h3 style="margin-top:14pt">Scope boundary</h3>
+    <p>This document describes behavior evidenced by checked-in code, not a separately approved product specification. The repository has two application directories: <code>job-application-tracker/</code> (web app/API) and <code>JobTracker/</code> (Chrome extension). Extension capture currently targets a locally hosted web app address in its popup code; production deployment behavior is therefore not assumed.</p>
+    <div class="note"><strong>System of record:</strong> web-created and extension-submitted applications are saved in MongoDB under the authenticated user. The extension also contains a separate storage helper, but the popup integration inspected here posts to the web API.</div>
+  </section>
+
+  <section class="page">
+    <div class="section-label">02 / System design</div>
+    <h2>Logical architecture</h2>
+    <p>The browser UI and extension are clients. Authentication and authorization are enforced by the web tier; application records and board relationships are persisted through Mongoose. Reminder delivery is an optional asynchronous integration.</p>
+    <div class="architecture">
+      <div class="arch-box">
+        <h3>People & clients</h3>
+        <p>Browser user<br>Next.js pages<br>Chrome popup/content script</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="arch-box teal">
+        <h3>Application boundary</h3>
+        <p>App Router UI<br>Server actions<br>Extension API routes<br>Zod validation</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="arch-box">
+        <h3>Identity & data</h3>
+        <p>Better Auth sessions<br>Mongoose models<br>MongoDB database</p>
+      </div>
+    </div>
+    <p class="flow-caption">Web requests and extension requests pass through the same authenticated application boundary.</p>
+    <div class="diagram-row">
+      <div class="arch-box teal">
+        <h3>Reminder dispatch</h3>
+        <p>Interview dates → worker/webhook check → eligible applications → Resend email. QStash can publish and sign scheduled webhook messages.</p>
+      </div>
+      <div class="arch-box">
+        <h3>Extension capture</h3>
+        <p>Active-tab DOM → JSON-LD/platform/meta extraction → user review in popup → cookie-authenticated POST to extension jobs API.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:13pt">Technology and responsibility map</h3>
+    <table class="tight">
+      <thead><tr><th>Concern</th><th>Implementation observed</th></tr></thead>
+      <tbody>
+        <tr><td>Web UI</td><td>Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, Radix UI.</td></tr>
+        <tr><td>Board interaction</td><td>Zustand client state; dnd-kit drag-and-drop; separate Kanban and list components.</td></tr>
+        <tr><td>Identity</td><td>Better Auth with MongoDB adapter, email/password, and cookie-based sessions.</td></tr>
+        <tr><td>Persistence</td><td>MongoDB 7 through Mongoose 9; global connection cache for reuse during development reloads.</td></tr>
+        <tr><td>Input and API</td><td>Zod schemas validate web mutations and extension-submitted job records.</td></tr>
+        <tr><td>Background email</td><td>Upstash QStash integration, webhook signature verifier, and Resend; mock/development modes exist when live credentials are absent.</td></tr>
+        <tr><td>Browser extension</td><td>Chrome MV3 service worker, content script, popup, and DOM job extractor.</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Primary entry points: <code>src/app/dashboard/page.tsx</code>, <code>src/actions/job-applications.ts</code>, <code>src/app/api/extension/</code>, <code>src/lib/auth/auth.ts</code>, and <code>JobTracker/src/popup/popup.js</code>.</p>
+  </section>
+
+  <section class="page">
+    <div class="section-label">03 / Data & workflows</div>
+    <h2>Data model and request flows</h2>
+    <h3>Core domain model</h3>
+    <table>
+      <thead><tr><th>Entity</th><th>Key fields / role</th><th>Relationship</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Board</strong></td><td>Name, owner user ID, ordered column references.</td><td>One default “Job Hunt” board is initialized for a user.</td></tr>
+        <tr><td><strong>Column</strong></td><td>Name, board ID, display order, job references.</td><td>Belongs to a board; groups pipeline applications.</td></tr>
+        <tr><td><strong>JobApplication</strong></td><td>Company, position, status, location, salary, URL, notes, tags, dates, ordering and archive fields.</td><td>References its owner, board and column.</td></tr>
+        <tr><td><strong>ScheduledEmail</strong></td><td>Recipient, subject/body, scheduled time, delivery status and provider details.</td><td>May reference a job application.</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><strong>Relationship:</strong> Board 1 → many Columns → many JobApplications. Ownership is stored on board and job records; mutation actions check the session user before changing a job.</div>
+    <h3 style="margin-top:12pt">Primary workflows</h3>
+    <ol>
+      <li><strong>New account:</strong> Better Auth creates an account; a database hook initializes a “Job Hunt” board with Saved, Applied, Interviewing, Offer, and Rejected columns.</li>
+      <li><strong>Manage a pipeline:</strong> dashboard loads the signed-in user’s board; users create/edit/delete or archive jobs, move/reorder cards, search, change views, and export the visible filtered set as CSV.</li>
+      <li><strong>Capture from a posting:</strong> extension examines the current page (structured data, supported platform selectors, metadata and fallbacks), pre-fills the popup, then submits to the authenticated extension endpoint. The server validates input and selects a user-owned board/column.</li>
+      <li><strong>Interview reminder:</strong> a worker scans upcoming interview records, checks eligibility and ownership/email, dispatches through Resend, and records successful sends to prevent repeat reminders.</li>
+    </ol>
+    <h3>Important request controls</h3>
+    <ul>
+      <li>Sign-in state is read from Better Auth session cookies; extension requests include credentials.</li>
+      <li>Job create/update inputs are parsed by Zod schemas before persistence.</li>
+      <li>Server actions compare the record owner with the authenticated user and verify board/column scope when creating.</li>
+      <li>The extension session route returns the current user’s board and its ordered columns; its jobs route lists the latest 20 records and accepts a new application.</li>
+    </ul>
+  </section>
+
+  <section class="page">
+    <div class="section-label">04 / Requirements</div>
+    <h2>Requirements inferred from implementation</h2>
+    <p>These are functional requirements inferred from the checked-in behavior. They should be reviewed with product stakeholders before being treated as an acceptance contract.</p>
+    <table>
+      <thead><tr><th>ID</th><th>Requirement</th><th>Evidence in project</th></tr></thead>
+      <tbody>
+        <tr><td>FR-01</td><td>Users can create an account, sign in, and sign out. Authenticated users should land on their own job workspace.</td><td>Sign-in/sign-up pages, Better Auth, dashboard session checks.</td></tr>
+        <tr><td>FR-02</td><td>On first account creation, provide a usable default pipeline with five standard job stages.</td><td>User creation hook and board initialization.</td></tr>
+        <tr><td>FR-03</td><td>Users can create, view, edit, delete, archive and restore applications with company, role, URL, dates, notes, tags and optional details.</td><td>Job model, server actions, board dialogs and archive panel.</td></tr>
+        <tr><td>FR-04</td><td>Users can change stage and position using a board interaction, with ordering retained in the data model.</td><td>dnd-kit components, order fields and update action.</td></tr>
+        <tr><td>FR-05</td><td>Users can search relevant job fields, hide/show columns, switch between board/list views and export filtered results to CSV.</td><td>Board navbar, store, filter predicate and CSV hook.</td></tr>
+        <tr><td>FR-06</td><td>On supported job pages, the extension should extract likely posting details and let the user review/edit them before saving.</td><td>DOM extractor and popup form.</td></tr>
+        <tr><td>FR-07</td><td>The extension should use the signed-in web account and submit a validated job into a user-owned board.</td><td>Extension session/jobs API endpoints and credentials-included fetch.</td></tr>
+        <tr><td>FR-08</td><td>Upcoming eligible interviews can trigger a reminder; completed dispatches are recorded.</td><td>Reminder worker, QStash webhook and Resend adapter.</td></tr>
+      </tbody>
+    </table>
+    <h3 style="margin-top:12pt">Non-functional expectations</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Security & privacy</h3>
+        <ul>
+          <li>Authenticate requests and scope reads/writes to the current user.</li>
+          <li>Keep credentials in deployment configuration, never in the PDF or source.</li>
+          <li>Explain the extension’s broad page-access permissions and the data sent to the web app.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Reliability & maintainability</h3>
+        <ul>
+          <li>Validate external inputs and surface integration failures.</li>
+          <li>Keep job and column ordering consistent after moves.</li>
+          <li>Make typecheck, lint, test and build steps reproducible in CI.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note warning"><strong>Browser permission review:</strong> the manifest requests access to all URLs plus active-tab, tabs, scripting and cookies permissions. Confirm these remain necessary, document their purpose to users, and limit host access where practical.</div>
+  </section>
+
+  <section class="page">
+    <div class="section-label">05 / Scan results</div>
+    <h2>Observed verification status</h2>
+    <p>Checks were run against the web application from <code>job-application-tracker/</code>. This was a repository scan, not a deployment or end-to-end acceptance test.</p>
+    <table>
+      <thead><tr><th>Check</th><th>Result</th><th>Interpretation</th></tr></thead>
+      <tbody>
+        <tr><td>TypeScript typecheck<br><code>npm run typecheck</code></td><td class="status pass">PASS</td><td><code>tsc --noEmit</code> completed successfully.</td></tr>
+        <tr><td>Configured lint command<br><code>npm run lint</code></td><td class="status fail">BLOCKED</td><td>The script invokes <code>next lint</code>; installed Next.js CLI treats <code>lint</code> as a project path and exits with an invalid-directory error.</td></tr>
+        <tr><td>Direct ESLint<br><code>npx eslint src</code></td><td class="status fail">FAIL</td><td>31 findings: 19 errors and 12 warnings (including explicit-any and unused-symbol rules). These are repository findings, not newly introduced changes.</td></tr>
+        <tr><td>Jest command<br><code>npm test</code></td><td class="status warn">UNAVAILABLE</td><td>Jest is not installed/resolvable from this project, and the scan found no checked-in Jest test files. Automated tests did not run.</td></tr>
+        <tr><td>Chrome extension test guide</td><td class="status warn">NOT RUN</td><td><code>JobTracker/TESTING.md</code> describes manual cases; no live-browser or end-to-end run was performed.</td></tr>
+        <tr><td>Production build / external services</td><td class="status warn">NOT RUN</td><td>No build or live MongoDB, QStash, Resend, authentication, or deployed-extension test is claimed here.</td></tr>
+      </tbody>
+    </table>
+    <h3 style="margin-top:12pt">Implementation and documentation notes</h3>
+    <ul>
+      <li>The extension popup currently hard-codes <code>http://localhost:3000</code>; this supports local development, but a deployable integration needs an environment-aware base URL and appropriate production host/CORS configuration.</li>
+      <li>The extension README and changelog describe local-first storage, Firebase sync and a standalone dashboard. The inspected manifest-backed popup instead integrates with the web API; no dashboard assets or referenced <code>firebaseSync.js</code> module were present in the scanned extension source. Treat those historical claims as unverified until reconciled.</li>
+      <li>Reminder eligibility is defined in more than one code path and the allowed status sets are not identical. Align the rules and test transitions before relying on scheduled delivery.</li>
+      <li>The web app relies on external service configuration for production database, auth, mail and queue behavior. Development mock behavior is not proof of live delivery.</li>
+    </ul>
+    <div class="note"><strong>Result summary:</strong> the repository contains a substantial, feature-rich application; its TypeScript check passes. Lint/test automation is not presently green or fully runnable, and extension, production-build and external-service behavior remain unverified in this scan.</div>
+  </section>
+
+  <section class="page">
+    <div class="section-label">06 / Operations & next steps</div>
+    <h2>Run and improve the project</h2>
+    <h3>Local development prerequisites</h3>
+    <ul>
+      <li>Node.js (CI config uses Node 22) and npm; install web dependencies in <code>job-application-tracker/</code>.</li>
+      <li>A MongoDB URI and Better Auth secret for authenticated web use.</li>
+      <li>For real interview email delivery, configure QStash token/signing keys, Resend key and a reachable application URL; otherwise integrations may use development mocks.</li>
+      <li>Load <code>JobTracker/</code> as an unpacked Chrome extension; sign into the matching locally running web app to exercise capture.</li>
+    </ul>
+    <div class="card soft-card">
+      <p><strong>Web commands</strong></p>
+      <p><code>npm run dev</code> · local development<br><code>npm run typecheck</code> · TypeScript validation<br><code>npm run build</code> · production build<br><code>npm run seed:jobs</code> · sample data seeding</p>
+    </div>
+    <h3 style="margin-top:13pt">Recommended project follow-up</h3>
+    <ol>
+      <li>Update the lint script for the installed Next.js/ESLint setup and resolve the current ESLint errors and warnings.</li>
+      <li>Add or configure the test runner and a small set of focused tests for authorization, job validation, move/reorder behavior, and reminder eligibility.</li>
+      <li>Make the extension’s web-app URL configurable; verify cookie/CORS behavior against the intended production origin.</li>
+      <li>Reconcile extension documentation, permissions and shipped source; either implement/restore described offline, sync and dashboard features or update their claims.</li>
+      <li>Unify reminder status rules and prove scheduled delivery with provider test credentials in a staging environment.</li>
+      <li>Run the documented manual extension cases and the full CI/build pipeline before release.</li>
+    </ol>
+    <h3 style="margin-top:12pt">Source map</h3>
+    <ul class="source-list">
+      <li><code>README.md</code> — repository overview</li>
+      <li><code>job-application-tracker/src/app/dashboard/page.tsx</code> — dashboard route</li>
+      <li><code>src/actions/job-applications.ts</code> — authenticated mutations</li>
+      <li><code>src/models/</code> — board, column, job and email models</li>
+      <li><code>src/lib/auth/auth.ts</code> — Better Auth setup</li>
+      <li><code>src/lib/init-user-board.ts</code> — default pipeline creation</li>
+      <li><code>src/app/api/extension/</code> — extension API boundary</li>
+      <li><code>src/lib/email/</code> — QStash, Resend and reminder worker</li>
+      <li><code>JobTracker/manifest.json</code> — extension permissions and entry points</li>
+      <li><code>JobTracker/src/popup/popup.js</code> — authenticated capture flow</li>
+      <li><code>JobTracker/src/utils/jobExtractor.js</code> — page parsing logic</li>
+      <li><code>JobTracker/TESTING.md</code> — manual extension test scenarios</li>
+      <li><code>.github/workflows/ci.yml</code> — CI quality/build pipeline</li>
+    </ul>
+    <p class="end-note">Prepared by inspecting project source, manifests, scripts, CI configuration and existing testing documentation. No private environment-file values are included.</p>
+  </section>
+</body>
+</html>

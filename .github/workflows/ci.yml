@@ -89,6 +89,6 @@ jobs:
       - run: |
           if [[ "${{ needs.quality.result }}" != "success" ||
                 "${{ needs.build.result }}"   != "success" ]]; then
-            echo "❌ CI failed." && exit 1
+            echo " CI failed." && exit 1
           fi
-          echo "✅ CI passed."
+          echo " CI passed."

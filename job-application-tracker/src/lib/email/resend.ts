@@ -37,11 +37,14 @@ export async function sendEmailViaResend({
         id: data.data?.id,
         isMock: false,
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("[Resend Error]:", error);
       return {
         success: false,
-        error: error.message || "Failed to send email via Resend",
+        error:
+          error instanceof Error
+            ? error.message
+            : "Failed to send email via Resend",
         isMock: false,
       };
     }

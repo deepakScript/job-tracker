@@ -26,9 +26,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let payload: any;
+    let payload: Record<string, unknown>;
     try {
-      payload = JSON.parse(rawBody);
+      const parsed: unknown = JSON.parse(rawBody);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return NextResponse.json(
+          { error: "Invalid JSON payload in webhook body" },
+          { status: 400 }
+        );
+      }
+      payload = parsed as Record<string, unknown>;
     } catch {
       return NextResponse.json(
         { error: "Invalid JSON payload in webhook body" },
@@ -36,7 +43,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { to, subject, body, type, jobApplicationId, action } = payload;
+    const { to, subject, body, jobApplicationId, action } = payload;
 
     // If QStash cron or worker triggers a background table check
     if (action === "check_interviews" || (!to && !subject)) {
@@ -51,9 +58,20 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    if (!to || !subject || !body) {
+    if (
+      typeof to !== "string" ||
+      typeof subject !== "string" ||
+      typeof body !== "string"
+    ) {
       return NextResponse.json(
         { error: "Missing required fields (to, subject, body)" },
+        { status: 400 }
+      );
+    }
+
+    if (jobApplicationId && typeof jobApplicationId !== "string") {
+      return NextResponse.json(
+        { error: "Invalid jobApplicationId" },
         { status: 400 }
       );
     }
@@ -62,8 +80,8 @@ export async function POST(req: NextRequest) {
 
     // STRICT BUSINESS RULE:
     // "for the sending of the email 1 days before the interview date, rejected application shouldn't read only in the applied and saved and interviewing"
-    if (jobApplicationId) {
-      const job: any = await JobApplication.findById(jobApplicationId).lean();
+    if (typeof jobApplicationId === "string" && jobApplicationId) {
+      const job = await JobApplication.findById(jobApplicationId).lean();
 
       if (job) {
         const currentStatus = (job.status || "").toLowerCase().trim();
@@ -143,10 +161,13 @@ export async function POST(req: NextRequest) {
       isMock: resendResult.isMock,
       message: "Email successfully dispatched",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[/api/qstash-webhook Error]:", error);
     return NextResponse.json(
-      { error: error.message || "Internal server error" },
+      {
+        error:
+          error instanceof Error ? error.message : "Internal server error",
+      },
       { status: 500 }
     );
   }

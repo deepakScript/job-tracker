@@ -42,7 +42,7 @@ export function DatePicker({
     setOpen(false);
   };
 
-  const handleClear = (e: React.MouseEvent) => {
+  const handleClear = (e: React.SyntheticEvent) => {
     e.stopPropagation();
     onSelect?.(undefined);
   };
@@ -71,7 +71,7 @@ export function DatePicker({
               onClick={handleClear}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
-                  handleClear(e as any);
+                  handleClear(e);
                 }
               }}
               className="ml-auto p-0.5 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground"

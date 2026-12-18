@@ -107,9 +107,13 @@ export default function EditJobDialog({
           setEditErrors({ form: [result.error] });
         }
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to update job application: ", err);
-      setEditErrors({ form: [err?.message || "Failed to update job"] });
+      setEditErrors({
+        form: [
+          err instanceof Error ? err.message : "Failed to update job",
+        ],
+      });
     } finally {
       setIsSubmitting(false);
     }

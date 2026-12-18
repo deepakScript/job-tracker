@@ -57,7 +57,7 @@ export async function publishEmailJob({
     try {
       const publishOptions: {
         url: string;
-        body: any;
+        body: typeof payload;
         delay?: number;
         notBefore?: number;
       } = {
@@ -80,9 +80,12 @@ export async function publishEmailJob({
         isMock: false,
         webhookUrl,
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("[QStash Error]:", error);
-      let errorMsg = error.message || "Failed to publish to Upstash QStash";
+      let errorMsg =
+        error instanceof Error
+          ? error.message
+          : "Failed to publish to Upstash QStash";
       if (errorMsg.includes("read-only token")) {
         errorMsg = "Your QSTASH_TOKEN is a 'read_only' token. In your Upstash Console (QStash tab), copy the primary 'QSTASH_TOKEN' (publish/write token) rather than the read-only token.";
       }

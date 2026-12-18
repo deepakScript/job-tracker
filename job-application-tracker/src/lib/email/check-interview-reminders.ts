@@ -51,13 +51,13 @@ export async function checkAndSendInterviewReminders(): Promise<CheckReminderRes
 
   let remindersSent = 0;
   let skippedRejected = 0;
-  const details: Array<any> = [];
+  const details: CheckReminderResult["details"] = [];
 
   // Eligible statuses per business requirement:
   // "rejected application shouldn't read only in the applied and saved and interviewing"
   const eligibleStatuses = ["applied", "saved", "interviewing", "screen", "wishlist"];
 
-  for (const job of upcomingJobs as any[]) {
+  for (const job of upcomingJobs) {
     const status = (job.status || "").toLowerCase().trim();
 
     // Check status rule
@@ -70,7 +70,7 @@ export async function checkAndSendInterviewReminders(): Promise<CheckReminderRes
     }
 
     // Find the user who owns this application
-    let user: any = null;
+    let user: Record<string, unknown> | null = null;
     try {
       if (mongoose.Types.ObjectId.isValid(job.userId)) {
         user = await db.collection("user").findOne({
@@ -86,7 +86,7 @@ export async function checkAndSendInterviewReminders(): Promise<CheckReminderRes
       console.error("[Reminder Background Check] User lookup error:", e);
     }
 
-    if (!user || !user.email) {
+    if (!user || typeof user.email !== "string" || !user.email) {
       console.warn(
         `[Reminder Background Check] No user/email found for userId '${job.userId}'. Cannot dispatch reminder.`
       );
@@ -112,7 +112,7 @@ export async function checkAndSendInterviewReminders(): Promise<CheckReminderRes
           <h2 style="color: #4338ca; margin: 0; font-size: 20px;">Interview Tomorrow!</h2>
           <p style="color: #64748b; font-size: 13px; margin: 4px 0 0;">Automated 1-Day Pre-Interview Notification</p>
         </div>
-        <p style="font-size: 15px; line-height: 1.6;">Hi <strong>${user.name || "there"}</strong>,</p>
+        <p style="font-size: 15px; line-height: 1.6;">Hi <strong>${typeof user.name === "string" ? user.name : "there"}</strong>,</p>
         <p style="font-size: 15px; line-height: 1.6;">
           This is a friendly reminder that you have an interview scheduled for tomorrow:
         </p>

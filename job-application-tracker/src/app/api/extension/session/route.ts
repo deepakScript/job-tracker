@@ -5,6 +5,12 @@ import { Board } from "@/models";
 import { initializeUserBoard } from "@/lib/init-user-board";
 import { getCorsHeaders, handleOptions } from "@/lib/cors";
 
+type PopulatedColumn = {
+  _id: { toString: () => string };
+  name: string;
+  order: number;
+};
+
 export async function OPTIONS(req: NextRequest) {
   return handleOptions(req);
 }
@@ -31,24 +37,25 @@ export async function GET(req: NextRequest) {
     let board = await Board.findOne({
       userId: session.user.id,
       name: "Job Hunt",
-    }).populate("columns");
-
+    }).populate<{ columns: PopulatedColumn[] }>("columns");
     if (!board) {
       await initializeUserBoard(session.user.id);
       board = await Board.findOne({
         userId: session.user.id,
         name: "Job Hunt",
-      }).populate("columns");
+      }).populate<{ columns: PopulatedColumn[] }>("columns");
     }
 
-    const columns = (board?.columns || []).map((col: any) => ({
+    const columns: { id: string; name: string; order: number }[] = (
+      board?.columns || []
+    ).map((col: PopulatedColumn) => ({
       id: col._id.toString(),
       name: col.name,
       order: col.order,
     }));
 
     // Sort columns by order
-    columns.sort((a: any, b: any) => a.order - b.order);
+    columns.sort((a, b) => a.order - b.order);
 
     return NextResponse.json(
       {
@@ -66,12 +73,13 @@ export async function GET(req: NextRequest) {
       },
       { status: 200, headers: corsHeaders }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error in /api/extension/session:", error);
     return NextResponse.json(
       {
         authenticated: false,
-        error: error?.message || "Internal server error",
+        error:
+          error instanceof Error ? error.message : "Internal server error",
       },
       { status: 500, headers: corsHeaders }
     );
