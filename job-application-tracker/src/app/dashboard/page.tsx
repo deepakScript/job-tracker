@@ -2,8 +2,13 @@ import { getSession } from "@/lib/auth/auth";
 import connectDB from "@/lib/db";
 import { Board } from "@/models";
 import { redirect } from "next/navigation";
-import KanbanBoard from "@/components/board/kanban-board";
+import dynamic from "next/dynamic";
 import { Suspense } from "react";
+import BoardSkeleton from "@/components/board/board-skeleton";
+
+const KanbanBoard = dynamic(() => import("@/components/board/kanban-board"), {
+  loading: () => <BoardSkeleton />,
+});
 
 async function getBoard(userId: string) {
   "use cache";
@@ -50,7 +55,19 @@ async function DashboardPage() {
 
 export default async function Dashboard() {
   return (
-    <Suspense fallback={<p>Loading...</p>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background">
+          <div className="container mx-auto p-6">
+            <div className="mb-6 space-y-2">
+              <div className="h-9 w-44 rounded-md bg-muted animate-pulse" />
+              <div className="h-4 w-56 rounded-md bg-muted animate-pulse" />
+            </div>
+            <BoardSkeleton />
+          </div>
+        </div>
+      }
+    >
       <DashboardPage />
     </Suspense>
   );
