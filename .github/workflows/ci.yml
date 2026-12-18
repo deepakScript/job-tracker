@@ -32,8 +32,8 @@ jobs:
           - name: ESLint
             cmd: npm run lint
           - name: Jest
-            cmd: npm test -- --passWithNoTests --forceExit --ci
-            env: test
+            cmd: npm run jest -- --passWithNoTests --forceExit --ci
+            env: jest
 
     steps:
       - uses: actions/checkout@v4
